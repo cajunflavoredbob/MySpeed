@@ -1,4 +1,4 @@
-FROM oven/bun:1 AS client-build
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS client-build
 
 WORKDIR /client
 COPY ./client/package.json ./
@@ -6,7 +6,7 @@ RUN bun install
 COPY ./client ./
 RUN bun run build
 
-FROM oven/bun:1 AS server-build
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS server-build
 
 WORKDIR /myspeed
 
@@ -18,7 +18,7 @@ RUN bun install
 RUN bun run generate-migrations
 RUN bun run generate-integrations
 
-FROM oven/bun:1
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tzdata ca-certificates openssl \
