@@ -4,6 +4,8 @@ import * as config from '../controller/config.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const timeoutSeconds = parseInt(process.env.SPEEDTEST_TIMEOUT) || 120;
+
 export default async (mode, serverId, serverUrl) => {
     const binaryPath = mode === "ookla" ? './bin/speedtest' + (process.platform === "win32" ? ".exe" : "")
         : mode === "libre" ? './bin/librespeed-cli' + (process.platform === "win32" ? ".exe" : "")
@@ -58,8 +60,14 @@ export default async (mode, serverId, serverUrl) => {
 
     let result = {};
     let stdout = '';
+    let timedOut = false;
 
     const testProcess = spawn(binaryPath, args, {windowsHide: true});
+
+    const timeout = setTimeout(() => {
+        timedOut = true;
+        testProcess.kill('SIGKILL');
+    }, timeoutSeconds * 1000);
 
     testProcess.stderr.on('data', (buffer) => {
         result.error = buffer.toString();
@@ -73,8 +81,12 @@ export default async (mode, serverId, serverUrl) => {
     });
 
     await new Promise((resolve, reject) => {
-        testProcess.on('error', e => reject({message: e}));
+        testProcess.on('error', e => {
+            clearTimeout(timeout);
+            reject({message: e});
+        });
         testProcess.on('exit', () => {
+            clearTimeout(timeout);
             if (stdout.trim()) {
                 const lines = stdout.trim().split('\n');
                 for (const line of lines) {
@@ -101,6 +113,7 @@ export default async (mode, serverId, serverUrl) => {
         });
     });
 
+    if (timedOut) throw new Error(`The test timed out after ${timeoutSeconds} seconds`);
     if (result.error) throw new Error(result.error);
     return {...result, elapsed: new Date().getTime() - startTime};
 }
