@@ -4,7 +4,7 @@ import { replaceVariables } from "../util/helpers.js";
 const defaults = {
     finished: "✨ *A speedtest is finished*\n🏓 `Ping`: %ping% ms (±%jitter% ms)\n🔼 `Upload`: %upload% Mbps\n🔽 `Download`: %download% Mbps",
     failed: "❌ *A speedtest has failed*\n`Reason`: %error%",
-    daily: "📊 *Speedtest average of the last 24 hours*\n🏓 `Ping`: %ping% ms\n🔼 `Upload`: %upload% Mbps\n🔽 `Download`: %download% Mbps\n🔁 `Tests`: %tests% (%failed% failed)",
+    daily: "📊 *Speedtest average of the last 24 hours*\n🏓 `Ping`: %ping% ms\n🔽 `Download`: %download% Mbps\n🔼 `Upload`: %upload% Mbps\n🔁 `Tests`: %tests% (%failed% failed)",
     dailyEmpty: "❌ *No speedtest succeeded in the last 24 hours*\n🔁 `Tests`: %tests% (%failed% failed)"
 };
 
