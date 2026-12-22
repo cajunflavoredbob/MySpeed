@@ -3,7 +3,9 @@ import { replaceVariables } from "../util/helpers.js";
 
 const defaults = {
     finished: "✨ *A speedtest is finished*\n🏓 `Ping`: %ping% ms (±%jitter% ms)\n🔼 `Upload`: %upload% Mbps\n🔽 `Download`: %download% Mbps",
-    failed: "❌ *A speedtest has failed*\n`Reason`: %error%"
+    failed: "❌ *A speedtest has failed*\n`Reason`: %error%",
+    daily: "📊 *Speedtest average of the last 24 hours*\n🏓 `Ping`: %ping% ms\n🔼 `Upload`: %upload% Mbps\n🔽 `Download`: %download% Mbps\n🔁 `Tests`: %tests% (%failed% failed)",
+    dailyEmpty: "❌ *No speedtest succeeded in the last 24 hours*\n🔁 `Tests`: %tests% (%failed% failed)"
 };
 
 const send = (token, chat_id, text, activity) =>
@@ -21,6 +23,11 @@ export default (registerEvent) => {
             replaceVariables(c.failed_message || defaults.failed, {error}), activity);
     });
 
+    registerEvent('dailySummary', async ({data: c}, data, activity) => {
+        const message = data.ping === undefined ? defaults.dailyEmpty : c.daily_message || defaults.daily;
+        await send(c.token, c.chat_id, replaceVariables(message, data), activity);
+    });
+
     return {
         icon: "fa-brands fa-telegram",
         fields: [
@@ -29,7 +36,10 @@ export default (registerEvent) => {
             {name: "send_finished", type: "boolean", required: false},
             {name: "finished_message", type: "textarea", required: false},
             {name: "send_failed", type: "boolean", required: false},
-            {name: "error_message", type: "textarea", required: false}
+            {name: "error_message", type: "textarea", required: false},
+            {name: "send_daily", type: "boolean", required: false},
+            {name: "daily_time", type: "text", required: false, regex: /^([01]\d|2[0-3]):[0-5]\d$/},
+            {name: "daily_message", type: "textarea", required: false}
         ]
     };
 };

@@ -47,6 +47,18 @@ export const listTests = async (afterId, limit) => {
     return dbEntries;
 }
 
+export const getSummary = async (hours = 24) => {
+    const since = Date.now() - hours * 60 * 60 * 1000;
+    const entries = (await tests.findAll()).filter((entry) => new Date(entry.created).getTime() >= since);
+    const successful = entries.filter((entry) => entry.error === null);
+
+    const summary = {tests: entries.length, failed: entries.length - successful.length};
+    if (successful.length === 0) return summary;
+
+    for (const type of ["ping", "download", "upload"]) summary[type] = mapFixed(successful, type).avg;
+    return summary;
+}
+
 export const deleteTests = async () => {
     await tests.destroy({where: {}});
     return true;

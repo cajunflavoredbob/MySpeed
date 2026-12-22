@@ -520,7 +520,12 @@
         "send_failed": "Send error messages",
         "send_finished": "Send finished messages",
         "finished_message": "Finished message",
-        "finished_message_placeholder": "%year%-%month%-%day% %hour%:%minute% — %ping% ms, %download% Mbps, %upload% Mbps"
+        "finished_message_placeholder": "%year%-%month%-%day% %hour%:%minute% — %ping% ms, %download% Mbps, %upload% Mbps",
+        "send_daily": "Send a daily summary",
+        "daily_time": "Time of the daily summary (HH:MM, server time)",
+        "daily_time_placeholder": "12:00",
+        "daily_message": "Daily summary message",
+        "daily_message_placeholder": "Average of 24 hours: %ping% ms, %download% Mbps, %upload% Mbps, %tests% tests, %failed% failed"
       }
     },
     "webhook": {

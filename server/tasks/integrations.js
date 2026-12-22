@@ -1,5 +1,6 @@
 import schedule from 'node-schedule';
-import { triggerEvent } from "../controller/integrations.js";
+import { triggerDaily, triggerEvent } from "../controller/integrations.js";
+import { getSummary } from "../controller/speedtests.js";
 
 let currentState = "ping";
 let job;
@@ -28,8 +29,15 @@ export const sendFinished = async (data) => {
     await triggerEvent("testFinished", data);
 };
 
+export const sendDaily = async () => {
+    await triggerDaily(getSummary);
+};
+
 export const startTimer = () => {
-    job = schedule.scheduleJob('* * * * *', () => sendCurrent());
+    job = schedule.scheduleJob('* * * * *', () => {
+        sendCurrent();
+        sendDaily().catch((e) => console.error("Could not send the daily summary: " + e.message));
+    });
 };
 
 export const stopTimer = () => {

@@ -1,5 +1,6 @@
 import IntegrationData from '../models/IntegrationData.js';
 import integrationModules from '../integrations/index.js';
+import { getDueRun } from '../util/daily.js';
 
 const integrations = {};
 
@@ -46,6 +47,21 @@ export const triggerEvent = async (name, data) => {
         for (const integration of active) {
             if (shouldThrottlePing(name, integration)) continue;
             await module.callback(integration, data, (error = false) => triggerActivity(integration.id, error));
+        }
+    }
+}
+
+export const triggerDaily = async (getData) => {
+    for (const module of events["dailySummary"] || []) {
+        for (const integration of await getActiveByName(module.module)) {
+            if (!integration.data.send_daily) continue;
+
+            const run = getDueRun(integration.data.daily_time);
+            if (!run || integration.data.last_daily === run) continue;
+
+            // Saved before sending, so that a restart or an error never sends the same message twice
+            await IntegrationData.update({data: {...integration.data, last_daily: run}}, {where: {id: integration.id}});
+            await module.callback(integration, await getData(), (error = false) => triggerActivity(integration.id, error));
         }
     }
 }
